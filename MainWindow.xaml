@@ -1,0 +1,158 @@
+﻿<Window x:Class="zd2_Sokolov2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Телефонная книга" 
+        Height="600" Width="800"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Меню -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="Контакты">
+                <MenuItem Header="Вывод всех контактов" Click="ShowAllContacts_Click"/>
+                <MenuItem Header="Поиск по имени" Click="SearchContact_Click"/>
+                <MenuItem Header="Добавление контакта" Click="AddContact_Click"/>
+                <MenuItem Header="Удаление контакта" Click="RemoveContact_Click"/>
+                <MenuItem Header="Добавление контакта (перегрузка)" Click="AddContactOverload_Click"/>
+                <MenuItem Header="Удаление контакта (перегрузка)" Click="RemoveContactOverload_Click"/>
+            </MenuItem>
+
+            <MenuItem Header="Файл">
+                <MenuItem Header="Сохранить в файл" Click="SaveToFile_Click"/>
+                <MenuItem Header="Выход" Click="Exit_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Заголовок -->
+        <TextBlock x:Name="txtTitle" Grid.Row="1" 
+                   Text="Телефонная книга" 
+                   FontSize="16" FontWeight="Bold"
+                   HorizontalAlignment="Center" Margin="0,10"/>
+
+        <!-- Панель 1: Вывод всех контактов -->
+        <Grid x:Name="panelAllContacts" Grid.Row="2" Margin="10" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="Список всех контактов" FontWeight="Bold" Margin="0,0,0,10"/>
+            <ListView Grid.Row="1" x:Name="lstAllContacts">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Имя" Width="300" DisplayMemberBinding="{Binding Name}"/>
+                        <GridViewColumn Header="Телефон" Width="200" DisplayMemberBinding="{Binding Phone}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Grid>
+
+        <!-- Панель 2: Поиск по имени -->
+        <Grid x:Name="panelSearch" Grid.Row="2" Margin="10" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0" Text="Поиск контактов по имени" FontWeight="Bold" Margin="0,0,0,15"/>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
+                <Label Content="Имя:" VerticalAlignment="Center"/>
+                <TextBox x:Name="txtSearchName" Width="250" Margin="5,0"/>
+                <Button Content="Найти" Width="80" Click="BtnSearch_Click" Margin="5,0"/>
+                <Button Content="Очистить" Width="80" Click="BtnClearSearch_Click" Margin="5,0"/>
+            </StackPanel>
+            <TextBlock Grid.Row="2" Text="Результаты поиска:" FontWeight="Bold" Margin="0,0,0,5"/>
+            <ListView Grid.Row="2" x:Name="lstSearchResults" Margin="0,25,0,0">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Имя" Width="300" DisplayMemberBinding="{Binding Name}"/>
+                        <GridViewColumn Header="Телефон" Width="200" DisplayMemberBinding="{Binding Phone}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Grid>
+
+        <!-- Панель 3: Добавление контакта -->
+        <Grid x:Name="panelAddContact" Grid.Row="2" Margin="10" Visibility="Collapsed">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="350">
+                <TextBlock Text="Добавление нового контакта" FontSize="14" FontWeight="Bold" 
+                           HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                <Label Content="Имя контакта:"/>
+                <TextBox x:Name="txtAddName" Height="25" Margin="0,5,0,15"/>
+                <Label Content="Номер телефона:"/>
+                <TextBox x:Name="txtAddPhone" Height="25" Margin="0,5,0,20"/>
+                <Button Content="Добавить контакт" Width="150" Height="30" 
+                        HorizontalAlignment="Center" Click="BtnAddContact_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Панель 4: Удаление контакта -->
+        <Grid x:Name="panelRemoveContact" Grid.Row="2" Margin="10" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="Удаление контакта" FontWeight="Bold" Margin="0,0,0,10"/>
+            <TextBlock Text="Выберите контакт из списка для удаления:" Margin="0,30,0,5"/>
+            <ListView Grid.Row="1" x:Name="lstRemoveContacts" SelectionChanged="LstRemoveContacts_SelectionChanged" Margin="0,10,0,10">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Имя" Width="300" DisplayMemberBinding="{Binding Name}"/>
+                        <GridViewColumn Header="Телефон" Width="200" DisplayMemberBinding="{Binding Phone}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+            <Button Grid.Row="2" x:Name="btnDeleteContact" Content="Удалить выбранный контакт" 
+                    Width="180" Height="30" IsEnabled="False" Click="BtnDeleteContact_Click" 
+                    HorizontalAlignment="Center" Margin="0,10,0,0"/>
+        </Grid>
+
+        <!-- Панель 5: Добавление контакта (перегрузка) -->
+        <Grid x:Name="panelAddContactOverload" Grid.Row="2" Margin="10" Visibility="Collapsed">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="350">
+                <TextBlock Text="Добавление контакта (перегрузка метода)" FontSize="14" FontWeight="Bold" 
+                           HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="Используется метод: AddContact(Contact contact)" 
+                           FontSize="12" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                <Label Content="Имя контакта:"/>
+                <TextBox x:Name="txtAddOverloadName" Height="25" Margin="0,5,0,15"/>
+                <Label Content="Номер телефона:"/>
+                <TextBox x:Name="txtAddOverloadPhone" Height="25" Margin="0,5,0,20"/>
+                <Button Content="Добавить контакт" Width="150" Height="30" 
+                        HorizontalAlignment="Center" Click="BtnAddContactOverload_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Панель 6: Удаление контакта (перегрузка) -->
+        <Grid x:Name="panelRemoveContactOverload" Grid.Row="2" Margin="10" Visibility="Collapsed">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="350">
+                <TextBlock Text="Удаление контакта (перегрузка метода)" FontSize="14" FontWeight="Bold" 
+                           HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="Используется метод: RemoveContact(string name)" 
+                           FontSize="12" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                <Label Content="Введите имя контакта для удаления:"/>
+                <TextBox x:Name="txtRemoveOverloadName" Height="25" Margin="0,5,0,20"/>
+                <Button Content="Удалить контакт" Width="150" Height="30" 
+                        HorizontalAlignment="Center" Click="BtnRemoveContactOverload_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Статусная строка -->
+        <StatusBar Grid.Row="3">
+            <StatusBarItem>
+                <TextBlock x:Name="txtStatus" Text="Готов"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="txtCount" Text="Контактов: 0"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
